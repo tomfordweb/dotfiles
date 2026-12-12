@@ -49,6 +49,7 @@ in
     # system. NOTE: ai.nix also provides beads (bd).
     ../../modules/ai.nix      # ollama-cuda, beads — big-GPU host only
     ../../modules/webcam.nix    # EMEET SmartCam S600 tooling + OBS virtual cam
+    ../../modules/meshtastic.nix  # meshtastic CLI + dialout for LoRa board serial ports
     ../../modules/whisper-dictate.nix  # whisper.cpp voice dictation (F13 toggle)
     ../../modules/root-snapshots.nix   # hourly btrbk snapshots of @ + @home
     # INSTALL DAY: uncomment once the disk is LUKS-partitioned and
