@@ -27,6 +27,7 @@ let
     shfmt
     stylua
     black
+    taplo                             # toml
 
     # LSP servers (the full set lsp.lua configures)
     typescript-language-server        # ts_ls
