@@ -1,0 +1,75 @@
+// cyberdream — glass launcher, neon selection.
+@use "rice" as theme;
+
+* {
+  font-family: theme.$font;
+  font-size: 14px;
+}
+
+// anyrun's layer surface covers the whole output; only box.main is painted.
+// Compositor blur comes from the glass-anyrun layer rule in hyprland.lua.
+window {
+  background: transparent;
+}
+
+box.main {
+  margin: 10px;
+  padding: 8px;
+  background-color: theme.$glass-bg-solid;
+  border: 1px solid rgba(theme.$mauve, 0.4);
+  border-radius: 18px;
+}
+
+text {
+  min-height: 30px;
+  margin: 8px;
+  padding: 12px 16px;
+  color: theme.$text;
+  background-color: rgba(30, 30, 46, 0.6);
+  border: 1px solid rgba(theme.$mauve, 0.25);
+  border-radius: 12px;
+
+  &:focus-within {
+    border-color: rgba(theme.$mauve, 0.6);
+  }
+}
+
+.matches,
+list.plugin {
+  background-color: transparent;
+}
+
+box.plugin:first-child {
+  margin-top: 4px;
+}
+
+// .match is on the row and on every widget inside it; box model goes on the
+// row only.
+.match {
+  background: transparent;
+  color: theme.$subtext0;
+}
+
+row.match {
+  padding: 10px 14px;
+  margin: 2px 8px;
+  border-radius: 10px;
+
+  &:selected {
+    color: theme.$text;
+    background: rgba(theme.$mauve, 0.16);
+  }
+}
+
+image.match {
+  margin-right: 12px;
+}
+
+label.match {
+  color: inherit;
+
+  &.description {
+    font-size: 11px;
+    color: theme.$overlay1;
+  }
+}
