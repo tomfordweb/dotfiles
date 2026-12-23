@@ -60,7 +60,7 @@ Changes to these directories must be committed in their own repos, not this one.
 
 ## Styling (Sass)
 
-Waybar and Wofi styles are written in SCSS and compiled to CSS. To watch and compile:
+Waybar, Wofi and anyrun styles are written in SCSS and compiled to CSS. To watch and compile:
 
 ```bash
 ./install/rice.sh
@@ -69,6 +69,7 @@ Waybar and Wofi styles are written in SCSS and compiled to CSS. To watch and com
 This runs `sass --watch` targeting:
 - `config/waybar/theme.scss` → `config/waybar/style.css`
 - `config/wofi/theme.scss` → `config/wofi/style.css`
+- `config/anyrun/theme.scss` → `config/anyrun/style.css`
 
 Shared variables live in `rice/rice.scss` (imported with `-I ./rice`). Never edit the `.css` files directly — they are generated output.
 

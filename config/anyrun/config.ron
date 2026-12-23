@@ -1,0 +1,33 @@
+// Mod+Space launcher (see `menu` in config/hypr/hyprland.lua).
+// Plugin names are relative: nixpkgs' anyrun wrapper puts its bundled plugins
+// on ANYRUN_PLUGINS; elsewhere drop the .so files in ~/.config/anyrun/plugins.
+Config(
+  x: Fraction(0.5),
+  y: Fraction(0.28),
+  width: Absolute(800),
+  height: Absolute(1),
+
+  hide_icons: false,
+  ignore_exclusive_zones: false,
+  layer: Overlay,
+  hide_plugin_info: true,
+  close_on_click: true,
+  show_results_immediately: false,
+  max_entries: Some(10),
+
+  // Order is priority: apps first, then rink for math and unit conversion
+  // ("2+2", "5 ft to cm", "20 usd to eur").
+  plugins: [
+    "libapplications.so",
+    "librink.so",
+  ],
+
+  keybinds: [
+    Keybind(key: "Return", action: Select),
+    Keybind(key: "Up", action: Up),
+    Keybind(key: "Down", action: Down),
+    Keybind(key: "ISO_Left_Tab", action: Up, shift: true),
+    Keybind(key: "Tab", action: Down),
+    Keybind(key: "Escape", action: Close),
+  ],
+)
