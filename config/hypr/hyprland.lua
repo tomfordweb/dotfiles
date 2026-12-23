@@ -26,11 +26,11 @@ local c = dofile(here .. "colors.lua")
 local terminal    = "ghostty"
 local fileManager = terminal .. " -e yazi"
 local browser     = "chromium"
--- --normal-window: as a layer-shell surface wofi holds an exclusive keyboard
--- grab, so clicking outside never moves focus and close_on_focus_loss
--- (config/wofi/config) can't fire. As a normal window it floats/centers via
--- the wofi-launcher window rule below.
-local menu        = "wofi --show drun --normal-window"
+-- anyrun: apps plus inline math/unit conversion (rink plugin). Config in
+-- config/anyrun; the daemon started in autostart keeps it fast and lets
+-- Enter on a result copy it to the clipboard. `anyrun close` exits non-zero
+-- when nothing is showing, so a second Mod+Space dismisses the launcher.
+local menu        = "anyrun close || anyrun"
 
 
 ---------------------------
@@ -75,6 +75,7 @@ hl.on("hyprland.start", function()
     -- instead of waiting. The wrapper retries until the daemon connects.
     hl.exec_cmd("awww-daemon-start")
     hl.exec_cmd("mako")
+    hl.exec_cmd("anyrun daemon")
     hl.exec_cmd("systemctl --user start hyprpolkitagent")
     -- rice-mode apply: paints the wallpaper for the stored mode (shuffle in
     -- rice mode, the pinned static image in pro mode) and matches blur/opacity.
@@ -357,16 +358,6 @@ hl.window_rule({
     center = true,
 })
 
--- wofi launches with --normal-window (see menu above) so clicking outside
--- moves focus and wofi's close_on_focus_loss can close it.
-hl.window_rule({
-    name  = "wofi-launcher",
-    match = { class = "^(wofi)$" },
-
-    float  = true,
-    center = true,
-})
-
 hl.window_rule({
     -- Ignore maximize requests from all apps.
     name  = "suppress-maximize-events",
@@ -463,6 +454,17 @@ hl.layer_rule({
     ignore_alpha = 0.5,
 })
 
+-- anyrun's surface spans the whole output and is transparent outside the
+-- launcher box; ignore_alpha keeps the blur to the box.
+hl.layer_rule({
+    name  = "glass-anyrun",
+    match = { namespace = "anyrun" },
+
+    blur         = true,
+    ignore_alpha = 0.5,
+})
+
+-- wofi is still the dmenu behind bin/power-menu.
 hl.layer_rule({
     name  = "glass-wofi",
     match = { namespace = "wofi" },

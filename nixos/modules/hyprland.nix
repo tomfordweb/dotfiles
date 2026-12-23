@@ -136,7 +136,8 @@ in
   # they're available before Home Manager has run.
   environment.systemPackages = with pkgs; [
     waybar          # status bar (your dotfiles already have a config)
-    wofi            # app launcher (your dotfiles already have a config)
+    anyrun          # Mod+Space launcher: apps + inline calculator (config/anyrun)
+    wofi            # dmenu for bin/power-menu
     foot            # lightweight Wayland terminal (fallback)
     grim            # screenshot
     slurp           # region selection for grim
