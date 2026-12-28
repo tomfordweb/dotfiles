@@ -4,10 +4,6 @@ let
   # Single source for tom's home dir — no /home/tom hardcoding below.
   homeDir = config.users.users.tom.home;
 
-  # Official Bambu Studio from the upstream AppImage (NVIDIA-EGL fixed). The
-  # nixpkgs bambu-studio build renders a blank 3D bed here — see the pkg file.
-  bambu-studio-appimage = pkgs.callPackage ../../pkgs/bambu-studio-appimage.nix { };
-
   # OrcaSlicer's GTK3/wxWidgets build dies on launch under native Wayland
   # ("Error 71 (Protocol error) dispatching to Wayland display") -- the
   # wx GL canvas + Hyprland combination is a known upstream problem. Forcing
@@ -196,13 +192,7 @@ in
     pkgs.cifs-utils
     pkgs.socat            # bin/hypr-monitor-repaint taps Hyprland's socket2
                           # event stream to repaint DP monitors after a KVM switch
-    # Official Bambu Studio via the upstream AppImage. Replaces the nixpkgs
-    # `bambu-studio` build, which renders a BLANK 3D bed on this host (in-build
-    # bug — GL stack is fine: glxgears/glxinfo work, blank even under sw-render).
-    # The AppImage needed an NVIDIA-EGL fix to render — details in the pkg file.
-    bambu-studio-appimage
-    orca-slicer-wrapped  # Bambu Studio fork — alternative slicer for the A1
-                         # (AMS, multicolor). Kept alongside as a fallback.
+    orca-slicer-wrapped  # the slicer for the A1 (AMS, multicolor).
                          # Wrapped above: native Wayland crashes on launch.
   ];
 

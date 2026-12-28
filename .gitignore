@@ -2,11 +2,6 @@
 /claude/settings.json
 /config/enchant
 /config/1Password
-/config/BambuStudio/plugins
-/config/BambuStudio/printers
-/config/BambuStudio/system
-/config/BambuStudio/track
-/config/BambuStudio/user/3063289193/filament
 /config/BraveSoftware/Brave-Browser/CertificateRevocation/10572
 /config/BraveSoftware/Brave-Browser/Crash Reports
 /config/BraveSoftware/Brave-Browser/Crowd Deny/2026.6.4.61
@@ -22,7 +17,6 @@
 /config/thefuck/__pycache__
 /config/pnpm
 /config/asciinema/install-id
-/config/BambuStudio
 /config/BraveSoftware
 /config/autostart/1password.desktop
 /config/google-chrome-beta/NativeMessagingHosts/com.1password.1password.json

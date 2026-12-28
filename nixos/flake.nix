@@ -52,6 +52,19 @@
           # override takes the un-overridden package as its base, and
           # resolving it through `final` would recurse forever.
           beads = final.callPackage ./pkgs/beads.nix { beads = prev.beads; };
+
+          # PyTables 3.11.1 fails 44 of its own Blosc2 tests at nixpkgs
+          # 08188e7 (2026-12-26), so it is not in the binary cache and a
+          # local build stops there. It is only here as a dependency of
+          # pandas-stubs, which the meshtastic CLI pulls in for types;
+          # nothing on this machine reads HDF5 through it. Skip its test
+          # suite so the chain builds. Drop this once a flake update
+          # builds without it.
+          pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+            (_: pyprev: {
+              tables = pyprev.tables.overridePythonAttrs (_: { doCheck = false; });
+            })
+          ];
         })
       ];
 
