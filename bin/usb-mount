@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# List unmounted filesystems on USB drives and mount one. The counterpart to
+# usb-eject.
+#
+#   usb-mount            list unmounted filesystems, then ask which to mount
+#   usb-mount sdc1       mount /dev/sdc1 without asking
+#   usb-mount sdc        mount every unmounted filesystem on /dev/sdc
+#   usb-mount -l         list only
+#
+# Mounts land under /run/media/$USER/, same as the desktop automount.
+set -euo pipefail
+
+field() { lsblk -dno "$1" "$2"; }
+
+# One line per unmounted filesystem on a USB disk: "/dev/sdc1 29.1G vfat LABEL"
+candidates() {
+  local disk node
+  while read -r disk tran; do
+    [ "$tran" = usb ] || continue
+    while read -r node; do
+      [ -n "$(field FSTYPE "$node")" ] || continue
+      [ -z "$(field MOUNTPOINT "$node")" ] || continue
+      echo "$node $(field SIZE "$node") $(field FSTYPE "$node") $(field LABEL "$node")"
+    done < <(lsblk -nrpo NAME "$disk")
+  done < <(lsblk -dnpo NAME,TRAN)
+}
+
+case "${1:-}" in
+  -h | --help)
+    sed -n '2,10s/^# \{0,1\}//p' "$0"
+    exit 0
+    ;;
+esac
+
+mapfile -t parts < <(candidates)
+
+if [ "${#parts[@]}" -eq 0 ]; then
+  echo "No unmounted USB filesystems found."
+  exit 0
+fi
+
+targets=()
+case "${1:-}" in
+  -l | --list)
+    printf '%s\n' "${parts[@]}"
+    exit 0
+    ;;
+  "")
+    for i in "${!parts[@]}"; do
+      printf '%d) %s\n' "$((i + 1))" "${parts[$i]}"
+    done
+    read -rp "Mount which one? [1-${#parts[@]}, Enter to cancel] " pick || exit 0
+    [ -z "$pick" ] && exit 0
+    if ! [[ "$pick" =~ ^[0-9]+$ ]] || [ "$pick" -lt 1 ] || [ "$pick" -gt "${#parts[@]}" ]; then
+      echo "Not a choice: $pick" >&2
+      exit 1
+    fi
+    read -r node _ <<<"${parts[$((pick - 1))]}"
+    targets=("$node")
+    ;;
+  *)
+    want="/dev/${1#/dev/}"
+    # Match the partition itself, or every candidate on that disk.
+    for line in "${parts[@]}"; do
+      read -r node _ <<<"$line"
+      if [ "$node" = "$want" ] || [ "/dev/$(field PKNAME "$node")" = "$want" ]; then
+        targets+=("$node")
+      fi
+    done
+    if [ "${#targets[@]}" -eq 0 ]; then
+      echo "$want has no unmounted USB filesystem. Candidates:" >&2
+      printf '  %s\n' "${parts[@]}" >&2
+      exit 1
+    fi
+    ;;
+esac
+
+for node in "${targets[@]}"; do
+  udisksctl mount -b "$node"
+done

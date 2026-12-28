@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# List USB drives and safely release one: sync, then unmount every mounted
+# partition. The drive stays powered, so a card reader keeps watching its slot.
+#
+#   usb-eject            list drives, then ask which one to release
+#   usb-eject sdc        release /dev/sdc without asking
+#   usb-eject -l         list only
+#
+# Only drives attached over USB that hold media are offered, so the internal
+# disks can never be picked.
+set -euo pipefail
+
+# One line per USB disk that has media in it: "/dev/sdc 29.1G Micro SD/M2"
+usb_disks() {
+  lsblk -dnpo NAME,TRAN,SIZE,MODEL | awk '$2 == "usb" && $3 != "0B" { $2 = ""; print }'
+}
+
+mapfile -t disks < <(usb_disks)
+
+if [ "${#disks[@]}" -eq 0 ]; then
+  echo "No USB drives with media found."
+  exit 0
+fi
+
+case "${1:-}" in
+  -l | --list)
+    printf '%s\n' "${disks[@]}" | awk '{ print $1 }' |
+      xargs lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT,MODEL
+    exit 0
+    ;;
+  -h | --help)
+    sed -n '2,10s/^# \{0,1\}//p' "$0"
+    exit 0
+    ;;
+  "")
+    for i in "${!disks[@]}"; do
+      read -r dev size model <<<"${disks[$i]}"
+      printf '%d) %s  %s  %s\n' "$((i + 1))" "$dev" "$size" "$model"
+      lsblk -nrpo NAME,FSTYPE,MOUNTPOINT "$dev" | awk 'NR > 1 { printf "     %s  %s  %s\n", $1, $2, ($3 == "" ? "(not mounted)" : $3) }'
+    done
+    read -rp "Release which one? [1-${#disks[@]}, Enter to cancel] " pick || exit 0
+    [ -z "$pick" ] && exit 0
+    if ! [[ "$pick" =~ ^[0-9]+$ ]] || [ "$pick" -lt 1 ] || [ "$pick" -gt "${#disks[@]}" ]; then
+      echo "Not a choice: $pick" >&2
+      exit 1
+    fi
+    read -r target _ <<<"${disks[$((pick - 1))]}"
+    ;;
+  *)
+    target="/dev/${1#/dev/}"
+    if ! printf '%s\n' "${disks[@]}" | awk -v t="$target" '$1 == t { found = 1 } END { exit !found }'; then
+      echo "$target is not a USB drive with media. Candidates:" >&2
+      printf '  %s\n' "${disks[@]}" >&2
+      exit 1
+    fi
+    ;;
+esac
+
+echo "Syncing..."
+sync
+
+# Unmount every mounted partition on the drive (or the drive itself, if it
+# was formatted without a partition table).
+while read -r part mountpoint; do
+  [ -n "$mountpoint" ] || continue
+  udisksctl unmount -b "$part"
+done < <(lsblk -nrpo NAME,MOUNTPOINT "$target")
+
+
+echo "$target is unmounted. Safe to pull the card or unplug."
