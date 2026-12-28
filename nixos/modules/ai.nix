@@ -100,14 +100,15 @@ in
 
   # beads (bd) — graph-based issue tracker driving the agent workflow.
   # llama-cpp — local GGUF inference (llama-cli/llama-server), replacing the
-  # previous hand-built ~/llama.cpp. Plain build (CPU/Vulkan); for the
-  # Blackwell dGPU swap to `(llama-cpp.override { cudaSupport = true; })`
-  # (large recompile).
+  # previous hand-built ~/llama.cpp. Built with CUDA: the plain package is
+  # CPU-only, and a model newer than the packaged ollama understands still
+  # loads here. Uncached, so it recompiles (about 15 minutes) whenever
+  # nixpkgs moves llama-cpp or the CUDA libraries.
   environment.systemPackages = with pkgs; [
     beads
     # bubblewrap provides bwrap for cocdex sandboxing.
     bubblewrap
     python3Packages.huggingface-hub
-    llama-cpp
+    (llama-cpp.override { cudaSupport = true; })
   ] ++ [ modelTools ];
 }

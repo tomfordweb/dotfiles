@@ -183,7 +183,7 @@ hl.config({
         key_press_enables_dpms   = true,
     },
 
-    -- XWayland (X11) apps — e.g. Bambu Studio — render blurry on fractionally
+    -- XWayland (X11) apps — e.g. OrcaSlicer — render blurry on fractionally
     -- scaled outputs (the HDMI-A-3 BOE panel runs scale 1.33) because Hyprland
     -- upscales their 1x buffer. force_zero_scaling makes them render at native
     -- pixels instead, i.e. crisp text. Tradeoff: on the 1.33 panel such apps
@@ -344,19 +344,6 @@ hl.bind("XF86Tools",   hl.dsp.exec_cmd("whisper-toggle stop"),  { release = true
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
 
--- Bambu Studio — let the main window TILE, but float + center only its
--- dialogs/popups so they never land off-screen. Bambu's blocking dialogs
--- (login, setup wizard, confirmations, errors) are X11 modal windows; the main
--- window never is — so match modal cleanly selects just the popups. Class is
--- BambuStudio for both the nix + AppImage builds.
-hl.window_rule({
-    name  = "bambu-dialog-center",
-    match = { class = "^(BambuStudio)$", modal = true },
-
-    float  = true,
-    center = true,
-})
-
 -- wofi launches with --normal-window (see menu above) so clicking outside
 -- moves focus and wofi's close_on_focus_loss can close it.
 hl.window_rule({
@@ -420,17 +407,6 @@ hl.window_rule({
 --     no_blur      = true,
 --     idle_inhibit = "fullscreen",
 -- })
-
-hl.window_rule({
-    -- Bambu Studio spawns its modal dialogs ("Create Filament", preset editors)
-    -- at negative coordinates, i.e. entirely off the leftmost monitor. The app
-    -- then looks frozen because the invisible modal is holding input. Centering
-    -- every floating Bambu window puts them back on screen.
-    name  = "center-bambu-dialogs",
-    match = { class = "^(BambuStudio)$", float = true },
-
-    center = true,
-})
 
 hl.window_rule({
     name  = "move-hyprland-run",
