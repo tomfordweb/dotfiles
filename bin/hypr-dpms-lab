@@ -213,7 +213,9 @@ else
     newest=$(ls -td "$rt"/*/ 2>/dev/null | head -1)
     [ -n "$newest" ] && [ -f "$newest/hyprland.log" ] && cp -f "$newest/hyprland.log" "$run/hyprland.log"
 fi
-cp -f "$HOME"/.cache/hyprland/hyprlandCrashReport*.txt "$run/" 2>/dev/null
+# -p keeps the original mtime; without it every copy is "newer than this run"
+# and the prune below never removes stale reports from old Hyprland versions.
+cp -pf "$HOME"/.cache/hyprland/hyprlandCrashReport*.txt "$run/" 2>/dev/null
 # Only keep crash reports newer than this run.
 find "$run" -maxdepth 1 -name 'hyprlandCrashReport*.txt' ! -newer "$run/meta.txt" -delete 2>/dev/null
 
