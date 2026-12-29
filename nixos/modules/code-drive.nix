@@ -31,8 +31,10 @@ let
   # unordered against the user session: at shutdown they unmounted in
   # parallel with it, failed "target is busy" (tmux/agent cwds under ~/code),
   # and kept /home busy too. Ordering before systemd-user-sessions makes stop
-  # wait until the session and user@ are gone. The short device timeout keeps
-  # a missing drive (T480) from holding up login for the default 90s.
+  # wait until the login session scope is gone. That alone does not cover
+  # user@<uid>.service, which is where tmux and the agents actually live; the
+  # user@ drop-in further down closes that gap. The short device timeout
+  # keeps a missing drive (T480) from holding up login for the default 90s.
   commonOpts  = [
     "noatime" "compress=zstd:1" "ssd" "discard=async" "space_cache=v2" "nofail"
     "x-systemd.before=systemd-user-sessions.service"
@@ -73,6 +75,17 @@ in
     fsType = "btrfs";
     options = commonOpts ++ [ "subvol=@andromeda-claude-worktrees" ];
   };
+
+  # ---- Shutdown ordering -------------------------------------------
+  # Session scopes are ordered After=systemd-user-sessions.service, but the
+  # per-user manager is not. So at shutdown systemd-user-sessions stopped,
+  # the mounts above started unmounting, and user@1000.service was still
+  # tearing down tmux servers and agents with cwds under ~/code: "umount:
+  # /home/tom/code: target is busy", then /home busy behind it (journal of the
+  # 2026-12-28 19:05 reboot: unmount at :20.428, user@1000 gone at :20.906).
+  # Ordering user@ after systemd-user-sessions chains it in front of the
+  # mounts, so they stop only once the user manager has exited.
+  systemd.services."user@".after = [ "systemd-user-sessions.service" ];
 
   # ---- First-boot subvolume bootstrap ------------------------------
   # NixOS declarative mounts don't create subvolumes. This oneshot
