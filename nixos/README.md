@@ -50,7 +50,7 @@ nixos/
     ├── default.nix         #   entry point — imports the dev core below
     ├── dotfiles.nix        #   ~/.config symlinks into the repo + PATH + EDITOR
     ├── shell.nix           #   zsh + oh-my-zsh + starship + direnv
-    ├── dev.nix             #   ghostty, rg/fd/jq/bat/fzf, lazygit/gh/glab, node/rust/python
+    ├── dev.nix             #   ghostty, rg/fd/jq/bat/fzf, lazygit/lazydocker/gh/glab, node/rust/python
     ├── neovim.nix          #   nvim wrapped with ALL runtime deps (LSPs, formatters, tree-sitter)
     ├── tmux.nix            #   tmux + tpm clone on activation
     └── gui-apps.nix        #   firefox, spotify, discord, dbeaver, ... (per-host via homeModules)

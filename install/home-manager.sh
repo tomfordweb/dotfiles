@@ -4,7 +4,7 @@
 # ----------------------------------------------------------------------
 # Applies nixos/flake.nix#homeConfigurations.work: the dev-core
 # ~/.config symlinks from nixos/home/dotfiles.nix (desktop set off),
-# plus PATH (repo bin/, ~/.local/bin) and EDITOR. No packages.
+# plus PATH (repo bin/, ~/.local/bin), EDITOR, bat, lazydocker and lazygit.
 # Alternative to install/bootstrap.sh --minimal; use one, not both.
 #
 # Run on the host as your normal user (not root, not in a container):

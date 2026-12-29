@@ -50,7 +50,7 @@ existing `~/.config/<app>` aside and re-run. It is idempotent.
 `bootstrap.sh --minimal`, run `install/home-manager.sh`. It installs Nix if
 needed and applies `nixos/flake.nix#homeConfigurations.work`: the same
 dev-core links from `nixos/home/dotfiles.nix` (desktop set off), plus PATH
-and `EDITOR`. Links only, no packages. Use one mechanism, not both.
+and `EDITOR`, and installs bat, lazydocker and lazygit. Use one mechanism, not both.
 
 Tools the configs expect (install via apt/brew): git, tmux, neovim,
 ghostty, lazygit, ripgrep, fd, fzf, jq, starship. On NixOS these are

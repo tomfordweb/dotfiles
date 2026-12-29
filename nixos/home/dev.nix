@@ -45,6 +45,7 @@
 
     # Infra
     ansible
+    lazydocker
 
     # Ricing
     dart-sass  # install/rice.sh — waybar/wofi SCSS compile
