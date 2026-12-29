@@ -21,7 +21,7 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 # Dev core — safe everywhere, including mac and headless work boxes.
 MINIMAL="tmux ghostty nvim lazygit yazi gh git starship.toml workmux glab-cli thefuck"
 # Wayland/Hyprland desktop extras — Linux ricing hosts only.
-DESKTOP="hypr waybar wofi mako eww"
+DESKTOP="hypr waybar wofi anyrun mako eww"
 # Single files linked individually, because the app also writes state into
 # the same dir and that state must stay in real ~/.config, not the repo.
 # Desktop-only (PipeWire/WirePlumber), so skipped by --minimal.

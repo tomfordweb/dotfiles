@@ -64,6 +64,7 @@ in
         "hypr".source          = link "config/hypr";
         "waybar".source        = link "config/waybar";
         "wofi".source          = link "config/wofi";
+        "anyrun".source        = link "config/anyrun";
         "mako".source          = link "config/mako";
         "eww".source           = link "config/eww";
         # Single file, not the whole dir — WirePlumber writes state under
